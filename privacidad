@@ -1,0 +1,11 @@
+html
+<!DOCTYPE html>
+<html>
+<head><title>Política de Privacidad - Modo Guardián</title></head>
+<body>
+<h1>Política de Privacidad</h1>
+<p>Modo Guardián es un proyecto académico desarrollado para el ramo Desarrollo de Aplicaciones Móviles, Duoc UC.</p>
+<p>La app usa el inicio de sesión de Google únicamente para autenticar al usuario. No se recopila, almacena ni comparte información personal con terceros. Los datos usados (correo del usuario) solo se guardan en la base de datos del proyecto (Supabase) para fines de la evaluación académica.</p>
+<p>Contacto: en.salasg@duocuc.cl / die.gonzalezh@duocuc.cl</p>
+</body>
+</html>
