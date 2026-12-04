@@ -1,0 +1,10 @@
+html
+<!DOCTYPE html>
+<html>
+<head><title>Modo Guardián</title></head>
+<body>
+<h1>Modo Guardián</h1>
+<p>App de monitoreo de cámaras y eventos para InsertCode (proyecto académico Duoc UC).</p>
+<p><a href="privacidad.html">Política de Privacidad</a></p>
+</body>
+</html>
