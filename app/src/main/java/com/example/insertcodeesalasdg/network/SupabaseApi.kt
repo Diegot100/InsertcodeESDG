@@ -2,10 +2,10 @@ package com.example.insertcodeesalasdg.network
 
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
 import retrofit2.http.Headers
 import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface SupabaseApi {
 
@@ -13,6 +13,11 @@ interface SupabaseApi {
     suspend fun login(
         @Query("grant_type") grantType: String,
         @Body cuerpo: LoginRequest
+    ): SesionResponse
+
+    @POST("auth/v1/signup")
+    suspend fun registrar(
+        @Body cuerpo: SignUpRequest
     ): SesionResponse
 
     @GET("rest/v1/perfiles")

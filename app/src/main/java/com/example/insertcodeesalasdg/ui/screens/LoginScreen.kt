@@ -8,40 +8,39 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.R
+import com.example.insertcodeesalasdg.model.LoginErrores
 import com.example.insertcodeesalasdg.model.LoginUiState
 import com.example.insertcodeesalasdg.model.Rol
-import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.insertcodeesalasdg.model.LoginErrores
-import com.example.insertcodeesalasdg.ui.theme.InserCodeTheme
-import com.example.insertcodeesalasdg.ui.utils.obtenerWindowSizeClass
-import androidx.compose.ui.platform.LocalContext
 import com.example.insertcodeesalasdg.network.GoogleAuthManager
 import com.example.insertcodeesalasdg.network.ResultadoGoogle
 import com.example.insertcodeesalasdg.ui.components.BotonGoogle
+import com.example.insertcodeesalasdg.ui.theme.InserCodeTheme
+import com.example.insertcodeesalasdg.ui.utils.obtenerWindowSizeClass
+import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
 import kotlinx.coroutines.launch
 
-// Pantalla con estado: se conecta al ViewModel y delega el dibujo a LoginContenido
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel,
-    onLoginExitoso: () -> Unit
+    onLoginExitoso: () -> Unit,
+    onRegistrarse: () -> Unit = {}
 ) {
-    // collectAsState convierte el StateFlow en estado de Compose: la pantalla se redibuja sola al cambiar
     val estado by loginViewModel.uiState.collectAsState()
     val sinConexion by loginViewModel.sinConexion.collectAsState()
     val context = LocalContext.current
@@ -57,7 +56,6 @@ fun LoginScreen(
     }
     val anchoPantalla = obtenerWindowSizeClass().widthSizeClass
 
-    // Cuando el login entrega un rol, navega al Home
     LaunchedEffect(estado.rol) {
         if (estado.rol != null) onLoginExitoso()
     }
@@ -71,11 +69,11 @@ fun LoginScreen(
         onSinConexionChange = loginViewModel::onSinConexionChange,
         onIngresar = loginViewModel::iniciarSesion,
         onRecordarmeChange = loginViewModel::onRecordarmeChange,
-        onGoogleClick = onGoogleClick
+        onGoogleClick = onGoogleClick,
+        onRegistrarse = onRegistrarse
     )
 }
 
-// Pantalla sin estado propio (recibe todo por parámetros): por eso se puede probar con Previews
 @Composable
 fun LoginContenido(
     anchoPantalla: WindowWidthSizeClass,
@@ -86,7 +84,8 @@ fun LoginContenido(
     onSinConexionChange: (Boolean) -> Unit,
     onIngresar: () -> Unit,
     onRecordarmeChange: (Boolean) -> Unit = {},
-    onGoogleClick: () -> Unit = {}
+    onGoogleClick: () -> Unit = {},
+    onRegistrarse: () -> Unit = {}
 ) {
     val formulario: @Composable (Modifier) -> Unit = { modificador ->
         FormularioLogin(
@@ -98,12 +97,12 @@ fun LoginContenido(
             onIngresar = onIngresar,
             onRecordarmeChange = onRecordarmeChange,
             onGoogleClick = onGoogleClick,
+            onRegistrarse = onRegistrarse,
             modifier = modificador
         )
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-        // Compact (celular) usa una Column; Medium y Expanded usan una Row con el formulario al lado
         when (anchoPantalla) {
             WindowWidthSizeClass.Compact -> LoginCompacto(innerPadding, formulario)
             else -> LoginAmplio(innerPadding, formulario)
@@ -111,7 +110,6 @@ fun LoginContenido(
     }
 }
 
-// Layout para celular: logo arriba y formulario debajo, con scroll por si el teclado tapa campos
 @Composable
 private fun LoginCompacto(
     innerPadding: PaddingValues,
@@ -154,7 +152,6 @@ fun EncabezadoLogin(
     }
 }
 
-// Tarjeta con los campos, el botón y las ayudas; se reutiliza en ambos layouts
 @Composable
 fun FormularioLogin(
     estado: LoginUiState,
@@ -165,9 +162,9 @@ fun FormularioLogin(
     onIngresar: () -> Unit,
     onRecordarmeChange: (Boolean) -> Unit = {},
     onGoogleClick: () -> Unit = {},
+    onRegistrarse: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // rememberSaveable conserva si la contraseña está visible aunque se gire la pantalla
     var verPassword by rememberSaveable { mutableStateOf(false) }
 
     Card(
@@ -199,7 +196,6 @@ fun FormularioLogin(
                 label = { Text("Correo") },
                 singleLine = true,
                 enabled = !estado.isLoading,
-                // isError pinta el borde rojo y supportingText muestra el mensaje bajo el campo
                 isError = estado.errores.email != null,
                 supportingText = {
                     val mensaje = estado.errores.email
@@ -224,13 +220,11 @@ fun FormularioLogin(
                     val mensaje = estado.errores.password
                     if (mensaje != null) Text(mensaje)
                 },
-                // Oculta la contraseña con puntos, salvo que el usuario pulse Ver
                 visualTransformation = if (verPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
                 ),
-                // El botón listo del teclado intenta iniciar sesión, igual que el botón Ingresar
                 keyboardActions = KeyboardActions(
                     onDone = { if (estado.isLoginEnabled) onIngresar() }
                 ),
@@ -264,7 +258,6 @@ fun FormularioLogin(
                 )
             }
 
-            // El botón solo se habilita con isLoginEnabled; durante la carga muestra un indicador
             Button(
                 onClick = onIngresar,
                 enabled = estado.isLoginEnabled,
@@ -289,6 +282,14 @@ fun FormularioLogin(
                 onClick = onGoogleClick
             )
 
+            TextButton(
+                onClick = onRegistrarse,
+                enabled = !estado.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("¿No tienes cuenta? Regístrate")
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -299,7 +300,6 @@ fun FormularioLogin(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                // Interruptor de demostración: simula una caída de conexión para probar el manejo de errores
                 Switch(
                     checked = sinConexion,
                     onCheckedChange = onSinConexionChange,
@@ -316,7 +316,6 @@ fun FormularioLogin(
     }
 }
 
-// Layout para tablet o pantalla girada: logo y descripción a la izquierda, formulario a la derecha
 @Composable
 private fun LoginAmplio(
     innerPadding: PaddingValues,
@@ -350,7 +349,6 @@ private fun LoginAmplio(
     }
 }
 
-// Previews: permiten ver el Login en cada tamaño de pantalla sin ejecutar la app
 @Preview(name = "Compact", widthDp = 360, heightDp = 800, showBackground = true)
 @Composable
 fun PreviewLoginCompacto() {

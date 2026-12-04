@@ -21,22 +21,20 @@ import com.example.insertcodeesalasdg.ui.screens.ResumenScreen
 import com.example.insertcodeesalasdg.ui.theme.InserCodeTheme
 import com.example.insertcodeesalasdg.viewmodel.CamaraViewModel
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
+import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
 import com.example.insertcodeesalasdg.viewmodel.NavigationViewModel
 import com.example.insertcodeesalasdg.viewmodel.PerfilViewModel
-import com.example.insertcodeesalasdg.viewmodel.UsuarioViewModel
-import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
+import com.example.insertcodeesalasdg.viewmodel.RegistroViewModel
 
 class MainActivity : ComponentActivity() {
 
-    // Los ViewModels viven en la Activity para compartirse entre pantallas (el Home lee el rol del mismo LoginViewModel)
     private val estadoViewModel: EstadoViewModel by viewModels()
-    private val usuarioViewModel: UsuarioViewModel by viewModels()
+    private val registroViewModel: RegistroViewModel by viewModels()
     private val perfilViewModel: PerfilViewModel by viewModels()
     private val navigationViewModel: NavigationViewModel by viewModels()
 
     private val loginViewModel: LoginViewModel by viewModels()
     private val camaraViewModel: CamaraViewModel by viewModels()
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,13 +42,11 @@ class MainActivity : ComponentActivity() {
             InserCodeTheme {
                 val navController = rememberNavController()
 
-                // Escucha los eventos del NavigationViewModel y los traduce a acciones del NavController
                 LaunchedEffect(Unit) {
                     navigationViewModel.events.collect { evento ->
                         when (evento) {
                             is NavigationEvent.NavigateTo -> navController.navigate(evento.route) {
                                 if (evento.limpiarPila) {
-                                    // Limpia toda la pila para que el botón atrás no vuelva a pantallas anteriores
                                     popUpTo(navController.graph.id) { inclusive = true }
                                 }
                             }
@@ -59,7 +55,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Grafo de navegación: cada ruta de AppRoutes muestra una pantalla
                 NavHost(
                     navController = navController,
                     startDestination = AppRoutes.Login.route
@@ -69,6 +64,9 @@ class MainActivity : ComponentActivity() {
                             loginViewModel = loginViewModel,
                             onLoginExitoso = {
                                 navigationViewModel.navigateTo(AppRoutes.Home.route, limpiarPila = true)
+                            },
+                            onRegistrarse = {
+                                navigationViewModel.navigateTo(AppRoutes.Registro.route)
                             }
                         )
                     }
@@ -77,7 +75,6 @@ class MainActivity : ComponentActivity() {
                             loginViewModel = loginViewModel,
                             estadoViewModel = estadoViewModel,
                             onNavegar = { ruta -> navigationViewModel.navigateTo(ruta) },
-                            // Reinicia la sesión y vuelve al Login limpiando la pila
                             onCerrarSesion = {
                                 camaraViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
@@ -87,8 +84,9 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(AppRoutes.Registro.route) {
                         RegistroScreen(
-                            viewModel = usuarioViewModel,
-                            onRegistroExitoso = { navigationViewModel.navigateBack() }
+                            viewModel = registroViewModel,
+                            onRegistroExitoso = { navigationViewModel.navigateBack() },
+                            onVolver = { navigationViewModel.navigateBack() }
                         )
                     }
                     composable(AppRoutes.Resumen.route) {

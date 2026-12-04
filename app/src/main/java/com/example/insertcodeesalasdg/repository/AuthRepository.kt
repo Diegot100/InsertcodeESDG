@@ -1,11 +1,14 @@
 package com.example.insertcodeesalasdg.repository
 
+import android.util.Log
 import com.example.insertcodeesalasdg.model.ResultadoLogin
+import com.example.insertcodeesalasdg.model.ResultadoRegistro
 import com.example.insertcodeesalasdg.model.Rol
 import com.example.insertcodeesalasdg.network.IdTokenRequest
 import com.example.insertcodeesalasdg.network.LoginRequest
 import com.example.insertcodeesalasdg.network.SesionResponse
 import com.example.insertcodeesalasdg.network.SesionSupabase
+import com.example.insertcodeesalasdg.network.SignUpRequest
 import com.example.insertcodeesalasdg.network.SupabaseClient
 import retrofit2.HttpException
 import java.io.IOException
@@ -40,6 +43,36 @@ class AuthRepository {
             traducirHttp(e)
         } catch (e: IOException) {
             ResultadoLogin.ErrorConexion
+        }
+    }
+
+    suspend fun registrar(nombre: String, email: String, password: String, rol: Rol): ResultadoRegistro {
+        if (simularSinConexion) return ResultadoRegistro.ErrorConexion
+        SesionSupabase.limpiar()
+        return try {
+            val sesion = SupabaseClient.api.registrar(
+                SignUpRequest(
+                    email = email.trim(),
+                    password = password,
+                    data = mapOf("nombre" to nombre.trim(), "rol" to rol.name)
+                )
+            )
+            if (sesion.accessToken == null) {
+                ResultadoRegistro.ConfirmarCorreo
+            } else {
+                SesionSupabase.limpiar()
+                ResultadoRegistro.Exito
+            }
+        } catch (e: HttpException) {
+            val cuerpo = e.response()?.errorBody()?.string().orEmpty()
+            Log.e("REGISTRO", "HTTP ${e.code()}: $cuerpo")
+            if (e.code() == 422 && cuerpo.contains("already", ignoreCase = true)) {
+                ResultadoRegistro.CorreoYaRegistrado
+            } else {
+                ResultadoRegistro.ErrorServidor("Error ${e.code()}: ${cuerpo.take(150)}")
+            }
+        } catch (e: IOException) {
+            ResultadoRegistro.ErrorConexion
         }
     }
 

@@ -7,6 +7,12 @@ data class LoginRequest(
     val password: String
 )
 
+data class SignUpRequest(
+    val email: String,
+    val password: String,
+    val data: Map<String, String>
+)
+
 data class UsuarioAuth(
     val id: String? = null,
     val email: String? = null
