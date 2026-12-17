@@ -28,7 +28,7 @@ import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
 import com.example.insertcodeesalasdg.viewmodel.NavigationViewModel
 import com.example.insertcodeesalasdg.viewmodel.PerfilViewModel
 import com.example.insertcodeesalasdg.viewmodel.RegistroViewModel
-
+import com.example.insertcodeesalasdg.viewmodel.ClimaViewModel
 class MainActivity : ComponentActivity() {
 
     private val estadoViewModel: EstadoViewModel by viewModels()
@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
 
     private val loginViewModel: LoginViewModel by viewModels()
     private val camaraViewModel: CamaraViewModel by viewModels()
+
+    private val climaViewModel: ClimaViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,7 +97,10 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(AppRoutes.Resumen.route) {
-                        ResumenScreen()
+                        ResumenScreen(
+                            viewModel = climaViewModel,
+                            onVolver = { navigationViewModel.navigateBack() }
+                        )
                     }
                     composable(AppRoutes.Estado.route) {
                         EstadoScreen(
