@@ -6,13 +6,14 @@ import com.example.insertcodeesalasdg.model.ResultadoRegistro
 import com.example.insertcodeesalasdg.model.Rol
 import com.example.insertcodeesalasdg.network.IdTokenRequest
 import com.example.insertcodeesalasdg.network.LoginRequest
+import com.example.insertcodeesalasdg.network.RecuperarRequest
 import com.example.insertcodeesalasdg.network.SesionResponse
 import com.example.insertcodeesalasdg.network.SesionSupabase
 import com.example.insertcodeesalasdg.network.SignUpRequest
 import com.example.insertcodeesalasdg.network.SupabaseClient
 import retrofit2.HttpException
 import java.io.IOException
-import com.example.insertcodeesalasdg.network.RecuperarRequest
+
 class AuthRepository {
 
     var simularSinConexion: Boolean = false
@@ -45,9 +46,11 @@ class AuthRepository {
             ResultadoLogin.ErrorConexion
         }
     }
+
     suspend fun recuperarClave(email: String) {
         SupabaseClient.api.recuperarClave(RecuperarRequest(email.trim()))
     }
+
     suspend fun registrar(nombre: String, email: String, password: String, rol: Rol): ResultadoRegistro {
         if (simularSinConexion) return ResultadoRegistro.ErrorConexion
         SesionSupabase.limpiar()
@@ -88,7 +91,7 @@ class AuthRepository {
         val perfil = SupabaseClient.api.obtenerPerfil("eq.$uid").firstOrNull()
         val rol = Rol.values().find { it.name == perfil?.rol } ?: Rol.OPERADOR
         SesionSupabase.rol = rol.name
-        return ResultadoLogin.Exito(rol, sesion.user?.email)
+        return ResultadoLogin.Exito(rol, sesion.user?.email, perfil?.nombre)
     }
 
     private fun traducirHttp(e: HttpException): ResultadoLogin {

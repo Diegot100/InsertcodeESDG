@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.insertcodeesalasdg.model.LoginErrores
 import com.example.insertcodeesalasdg.model.LoginUiState
 import com.example.insertcodeesalasdg.model.ResultadoLogin
 import com.example.insertcodeesalasdg.repository.AuthRepository
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.insertcodeesalasdg.model.LoginErrores
 
 // ViewModel del Login: concentra la lógica y el estado; la pantalla solo dibuja y reenvía eventos
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -121,7 +121,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             // Traduce cada resultado a un cambio del estado: rol en éxito, o el mensaje de error que corresponda
             _uiState.update { actual ->
                 when (resultado) {
-                    is ResultadoLogin.Exito -> actual.copy(isLoading = false, rol = resultado.rol)
+                    is ResultadoLogin.Exito -> actual.copy(
+                        isLoading = false,
+                        rol = resultado.rol,
+                        nombre = resultado.nombre ?: ""
+                    )
                     ResultadoLogin.CredencialesInvalidas -> actual.copy(
                         isLoading = false,
                         errores = actual.errores.copy(password = "Correo o contraseña incorrectos")
@@ -134,7 +138,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-
 
     fun iniciarSesionConGoogle(idToken: String, nonce: String) {
         if (_uiState.value.isLoading) return
@@ -152,7 +155,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     is ResultadoLogin.Exito -> actual.copy(
                         isLoading = false,
                         email = resultado.email ?: actual.email,
-                        rol = resultado.rol
+                        rol = resultado.rol,
+                        nombre = resultado.nombre ?: ""
                     )
                     ResultadoLogin.CredencialesInvalidas -> actual.copy(
                         isLoading = false,
@@ -171,9 +175,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(errores = it.errores.copy(general = mensaje)) }
     }
 
+    fun actualizarNombre(nombre: String) {
+        _uiState.update { it.copy(nombre = nombre) }
+    }
 
     // Deja el estado como nuevo y vuelve a cargar el correo recordado
-
     fun cerrarSesion() {
         repository.cerrarSesion()
         _uiState.value = LoginUiState()

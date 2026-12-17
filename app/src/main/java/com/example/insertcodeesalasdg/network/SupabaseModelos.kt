@@ -50,3 +50,7 @@ data class ActualizarCamaraRequest(
 data class RecuperarRequest(
     val email: String
 )
+
+data class ActualizarPerfilRequest(
+    val nombre: String
+)

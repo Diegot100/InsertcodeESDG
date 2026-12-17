@@ -6,9 +6,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,7 +19,6 @@ import com.example.insertcodeesalasdg.navigation.AppRoutes
 import com.example.insertcodeesalasdg.ui.components.MenuBotones
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
 import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
-import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun HomeScreen(
@@ -52,7 +52,7 @@ fun HomeScreen(
         ) {
             EncabezadoLogin()
             Text(
-                text = "Hola, ${loginState.rol?.etiqueta ?: ""}",
+                text = "Hola, ${loginState.nombre.ifBlank { loginState.rol?.etiqueta ?: "" }}",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )

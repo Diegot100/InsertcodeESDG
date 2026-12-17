@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
                             onNavegar = { ruta -> navigationViewModel.navigateTo(ruta) },
                             onCerrarSesion = {
                                 camaraViewModel.limpiar()
+                                perfilViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
                                 navigationViewModel.navigateTo(AppRoutes.Login.route, limpiarPila = true)
                             }
@@ -125,7 +126,12 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(AppRoutes.Perfil.route) {
-                        PerfilScreen(viewModel = perfilViewModel)
+                        PerfilScreen(
+                            viewModel = perfilViewModel,
+                            nombreActual = loginState.nombre,
+                            onNombreGuardado = { loginViewModel.actualizarNombre(it) },
+                            onVolver = { navigationViewModel.navigateBack() }
+                        )
                     }
                     composable(AppRoutes.Camaras.route) {
                         CamarasScreen(

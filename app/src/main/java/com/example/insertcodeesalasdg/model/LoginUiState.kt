@@ -3,6 +3,7 @@ package com.example.insertcodeesalasdg.model
 // Estado completo de la pantalla de Login; la UI solo lo observa y dibuja
 data class LoginUiState(
     val email: String = "",
+    val nombre: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
     val errores: LoginErrores = LoginErrores(),

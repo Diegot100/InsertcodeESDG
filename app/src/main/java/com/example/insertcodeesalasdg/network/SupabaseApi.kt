@@ -19,6 +19,7 @@ interface SupabaseApi {
     suspend fun registrar(
         @Body cuerpo: SignUpRequest
     ): SesionResponse
+
     @POST("auth/v1/recover")
     suspend fun recuperarClave(
         @Body cuerpo: RecuperarRequest
@@ -28,6 +29,13 @@ interface SupabaseApi {
     suspend fun obtenerPerfil(
         @Query("id") filtroId: String,
         @Query("select") seleccion: String = "id,nombre,rol"
+    ): List<PerfilDto>
+
+    @Headers("Prefer: return=representation")
+    @PATCH("rest/v1/perfiles")
+    suspend fun actualizarPerfil(
+        @Query("id") filtroId: String,
+        @Body cuerpo: ActualizarPerfilRequest
     ): List<PerfilDto>
 
     @POST("auth/v1/token")
