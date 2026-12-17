@@ -19,16 +19,19 @@ import com.example.insertcodeesalasdg.ui.screens.EstadoScreen
 import com.example.insertcodeesalasdg.ui.screens.HomeScreen
 import com.example.insertcodeesalasdg.ui.screens.LoginScreen
 import com.example.insertcodeesalasdg.ui.screens.PerfilScreen
+import com.example.insertcodeesalasdg.ui.screens.RecuperarClaveScreen
 import com.example.insertcodeesalasdg.ui.screens.RegistroScreen
 import com.example.insertcodeesalasdg.ui.screens.ResumenScreen
 import com.example.insertcodeesalasdg.ui.theme.InserCodeTheme
 import com.example.insertcodeesalasdg.viewmodel.CamaraViewModel
+import com.example.insertcodeesalasdg.viewmodel.ClimaViewModel
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
 import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
 import com.example.insertcodeesalasdg.viewmodel.NavigationViewModel
 import com.example.insertcodeesalasdg.viewmodel.PerfilViewModel
+import com.example.insertcodeesalasdg.viewmodel.RecuperarClaveViewModel
 import com.example.insertcodeesalasdg.viewmodel.RegistroViewModel
-import com.example.insertcodeesalasdg.viewmodel.ClimaViewModel
+
 class MainActivity : ComponentActivity() {
 
     private val estadoViewModel: EstadoViewModel by viewModels()
@@ -38,8 +41,8 @@ class MainActivity : ComponentActivity() {
 
     private val loginViewModel: LoginViewModel by viewModels()
     private val camaraViewModel: CamaraViewModel by viewModels()
-
     private val climaViewModel: ClimaViewModel by viewModels()
+    private val recuperarClaveViewModel: RecuperarClaveViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +77,18 @@ class MainActivity : ComponentActivity() {
                             },
                             onRegistrarse = {
                                 navigationViewModel.navigateTo(AppRoutes.Registro.route)
+                            },
+                            onOlvideClave = {
+                                navigationViewModel.navigateTo(AppRoutes.RecuperarClave.route)
+                            }
+                        )
+                    }
+                    composable(AppRoutes.RecuperarClave.route) {
+                        RecuperarClaveScreen(
+                            viewModel = recuperarClaveViewModel,
+                            onVolver = {
+                                recuperarClaveViewModel.limpiar()
+                                navigationViewModel.navigateBack()
                             }
                         )
                     }

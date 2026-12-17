@@ -12,7 +12,7 @@ import com.example.insertcodeesalasdg.network.SignUpRequest
 import com.example.insertcodeesalasdg.network.SupabaseClient
 import retrofit2.HttpException
 import java.io.IOException
-
+import com.example.insertcodeesalasdg.network.RecuperarRequest
 class AuthRepository {
 
     var simularSinConexion: Boolean = false
@@ -45,7 +45,9 @@ class AuthRepository {
             ResultadoLogin.ErrorConexion
         }
     }
-
+    suspend fun recuperarClave(email: String) {
+        SupabaseClient.api.recuperarClave(RecuperarRequest(email.trim()))
+    }
     suspend fun registrar(nombre: String, email: String, password: String, rol: Rol): ResultadoRegistro {
         if (simularSinConexion) return ResultadoRegistro.ErrorConexion
         SesionSupabase.limpiar()

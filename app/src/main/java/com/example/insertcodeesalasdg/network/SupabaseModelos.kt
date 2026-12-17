@@ -47,3 +47,6 @@ data class CamaraDto(
 data class ActualizarCamaraRequest(
     val grabando: Boolean
 )
+data class RecuperarRequest(
+    val email: String
+)

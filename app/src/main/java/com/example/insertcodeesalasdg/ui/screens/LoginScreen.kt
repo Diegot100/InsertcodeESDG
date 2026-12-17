@@ -39,7 +39,8 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     loginViewModel: LoginViewModel,
     onLoginExitoso: () -> Unit,
-    onRegistrarse: () -> Unit = {}
+    onRegistrarse: () -> Unit = {},
+    onOlvideClave: () -> Unit = {}
 ) {
     val estado by loginViewModel.uiState.collectAsState()
     val sinConexion by loginViewModel.sinConexion.collectAsState()
@@ -70,7 +71,8 @@ fun LoginScreen(
         onIngresar = loginViewModel::iniciarSesion,
         onRecordarmeChange = loginViewModel::onRecordarmeChange,
         onGoogleClick = onGoogleClick,
-        onRegistrarse = onRegistrarse
+        onRegistrarse = onRegistrarse,
+        onOlvideClave = onOlvideClave
     )
 }
 
@@ -85,7 +87,8 @@ fun LoginContenido(
     onIngresar: () -> Unit,
     onRecordarmeChange: (Boolean) -> Unit = {},
     onGoogleClick: () -> Unit = {},
-    onRegistrarse: () -> Unit = {}
+    onRegistrarse: () -> Unit = {},
+    onOlvideClave: () -> Unit = {}
 ) {
     val formulario: @Composable (Modifier) -> Unit = { modificador ->
         FormularioLogin(
@@ -98,6 +101,7 @@ fun LoginContenido(
             onRecordarmeChange = onRecordarmeChange,
             onGoogleClick = onGoogleClick,
             onRegistrarse = onRegistrarse,
+            onOlvideClave = onOlvideClave,
             modifier = modificador
         )
     }
@@ -163,6 +167,7 @@ fun FormularioLogin(
     onRecordarmeChange: (Boolean) -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onRegistrarse: () -> Unit = {},
+    onOlvideClave: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var verPassword by rememberSaveable { mutableStateOf(false) }
@@ -256,6 +261,14 @@ fun FormularioLogin(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
+            }
+
+            TextButton(
+                onClick = onOlvideClave,
+                enabled = !estado.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("¿Olvidaste tu contraseña?")
             }
 
             Button(

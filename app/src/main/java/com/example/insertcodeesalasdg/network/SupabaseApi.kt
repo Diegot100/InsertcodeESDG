@@ -19,6 +19,10 @@ interface SupabaseApi {
     suspend fun registrar(
         @Body cuerpo: SignUpRequest
     ): SesionResponse
+    @POST("auth/v1/recover")
+    suspend fun recuperarClave(
+        @Body cuerpo: RecuperarRequest
+    )
 
     @GET("rest/v1/perfiles")
     suspend fun obtenerPerfil(
@@ -44,4 +48,5 @@ interface SupabaseApi {
         @Query("id") filtroId: String,
         @Body cuerpo: ActualizarCamaraRequest
     ): List<CamaraDto>
+
 }
