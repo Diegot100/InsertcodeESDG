@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.insertcodeesalasdg.model.CamaraUiState
 import com.example.insertcodeesalasdg.model.EstadoCamara
+import com.example.insertcodeesalasdg.network.mensajeDeAccion
 import com.example.insertcodeesalasdg.network.mensajeDeError
 import com.example.insertcodeesalasdg.repository.CamaraRepository
 import kotlinx.coroutines.CancellationException
@@ -26,7 +27,7 @@ class CamaraViewModel(
         viewModelScope.launch {
             try {
                 val lista = repository.obtenerCamaras()
-                _uiState.update { it.copy(isLoading = false, camaras = lista) }
+                _uiState.update { it.copy(isLoading = false, camaras = lista, sinConexion = repository.desdeCache) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -56,7 +57,7 @@ class CamaraViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(mensaje = mensajeDeError(e)) }
+                _uiState.update { it.copy(mensaje = mensajeDeAccion(e)) }
             }
         }
     }
@@ -77,11 +78,11 @@ class CamaraViewModel(
             try {
                 bloque()
                 val lista = repository.obtenerCamaras()
-                _uiState.update { it.copy(camaras = lista, mensaje = exito) }
+                _uiState.update { it.copy(camaras = lista, mensaje = exito, sinConexion = repository.desdeCache) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(mensaje = mensajeDeError(e)) }
+                _uiState.update { it.copy(mensaje = mensajeDeAccion(e)) }
             }
         }
     }
@@ -92,5 +93,6 @@ class CamaraViewModel(
 
     fun limpiar() {
         _uiState.value = CamaraUiState(simularError = _uiState.value.simularError)
+        viewModelScope.launch { repository.limpiarCache() }
     }
 }

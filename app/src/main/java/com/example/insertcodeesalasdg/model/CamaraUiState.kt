@@ -6,6 +6,7 @@ data class CamaraUiState(
     val error: String? = null,
     val camaraSeleccionadaId: Int? = null,
     val simularError: Boolean = false,
+    val sinConexion: Boolean = false,
     val mensaje: String? = null
 ) {
     val camaraSeleccionada: Camara?

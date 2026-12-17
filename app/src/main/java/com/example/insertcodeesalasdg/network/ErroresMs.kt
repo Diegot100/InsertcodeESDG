@@ -21,3 +21,7 @@ fun mensajeDeError(e: Throwable): String = when (e) {
     is IOException -> "No se pudo conectar con el servidor. Revisa tu conexión y que los microservicios estén corriendo"
     else -> "Ocurrió un error inesperado"
 }
+
+fun mensajeDeAccion(e: Throwable): String =
+    if (e is IOException) "Sin conexión: esta acción necesita conexión con el servidor"
+    else mensajeDeError(e)

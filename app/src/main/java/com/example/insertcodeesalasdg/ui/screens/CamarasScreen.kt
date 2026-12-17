@@ -18,6 +18,7 @@ import com.example.insertcodeesalasdg.model.Camara
 import com.example.insertcodeesalasdg.model.EstadoCamara
 import com.example.insertcodeesalasdg.model.roles.PerfilRol
 import com.example.insertcodeesalasdg.model.roles.Permiso
+import com.example.insertcodeesalasdg.ui.components.AvisoSinConexion
 import com.example.insertcodeesalasdg.ui.components.CamaraFormDialog
 import com.example.insertcodeesalasdg.viewmodel.CamaraViewModel
 
@@ -94,6 +95,10 @@ fun CamarasScreen(
                     checked = estado.simularError,
                     onCheckedChange = viewModel::onSimularErrorChange
                 )
+            }
+
+            if (estado.sinConexion) {
+                AvisoSinConexion()
             }
 
             when {

@@ -7,6 +7,7 @@ import com.example.insertcodeesalasdg.model.Camara
 import com.example.insertcodeesalasdg.model.EstadoAtencion
 import com.example.insertcodeesalasdg.model.EventoAlerta
 import com.example.insertcodeesalasdg.model.Prioridad
+import com.example.insertcodeesalasdg.network.mensajeDeAccion
 import com.example.insertcodeesalasdg.network.mensajeDeError
 import com.example.insertcodeesalasdg.repository.CamaraRepository
 import com.example.insertcodeesalasdg.repository.EstadoRepository
@@ -39,6 +40,9 @@ class EstadoViewModel(
     private val _mensaje = MutableStateFlow<String?>(null)
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
 
+    private val _sinConexion = MutableStateFlow(false)
+    val sinConexion: StateFlow<Boolean> = _sinConexion.asStateFlow()
+
     val totalEventos: Int get() = eventos.value.size
     val pendientes: Int get() = eventos.value.count { it.estadoAtencion == EstadoAtencion.PENDIENTE }
     val atendidos: Int get() = eventos.value.count { it.estadoAtencion == EstadoAtencion.ATENDIDO }
@@ -52,6 +56,7 @@ class EstadoViewModel(
                 _eventos.value = repository.obtenerEventos()
                 _acciones.value = repository.obtenerAcciones()
                 _camaras.value = camaraRepository.obtenerCamaras()
+                _sinConexion.value = repository.desdeCache || camaraRepository.desdeCache
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -80,11 +85,12 @@ class EstadoViewModel(
                 bloque()
                 _eventos.value = repository.obtenerEventos()
                 _acciones.value = repository.obtenerAcciones()
+                _sinConexion.value = repository.desdeCache
                 _mensaje.value = exito
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _mensaje.value = mensajeDeError(e)
+                _mensaje.value = mensajeDeAccion(e)
             }
         }
     }
@@ -99,5 +105,7 @@ class EstadoViewModel(
         _camaras.value = emptyList()
         _error.value = null
         _mensaje.value = null
+        _sinConexion.value = false
+        viewModelScope.launch { repository.limpiarCache() }
     }
 }

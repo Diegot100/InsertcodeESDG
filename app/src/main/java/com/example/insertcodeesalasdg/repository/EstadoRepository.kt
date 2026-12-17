@@ -1,5 +1,8 @@
 package com.example.insertcodeesalasdg.repository
 
+import com.example.insertcodeesalasdg.InsercodeApp
+import com.example.insertcodeesalasdg.local.EventoDao
+import com.example.insertcodeesalasdg.local.EventoEntity
 import com.example.insertcodeesalasdg.model.AccionRegistro
 import com.example.insertcodeesalasdg.model.EstadoAtencion
 import com.example.insertcodeesalasdg.model.EventoAlerta
@@ -9,23 +12,53 @@ import com.example.insertcodeesalasdg.network.EventoDto
 import com.example.insertcodeesalasdg.network.EventoRequest
 import com.example.insertcodeesalasdg.network.EventosMsApi
 import com.example.insertcodeesalasdg.network.MsClient
+import java.io.IOException
 
 class EstadoRepository(
-    private val api: EventosMsApi = MsClient.eventosApi
+    private val api: EventosMsApi = MsClient.eventosApi,
+    private val dao: EventoDao = InsercodeApp.baseDatos.eventoDao()
 ) {
 
-    suspend fun obtenerEventos(): List<EventoAlerta> =
-        api.listar().sortedByDescending { it.id }.map { it.aEvento() }
+    var desdeCache: Boolean = false
+        private set
+
+    suspend fun obtenerEventos(): List<EventoAlerta> {
+        val remotos = try {
+            api.listar()
+        } catch (e: IOException) {
+            return leerCache(e)
+        }
+        val lista = remotos.sortedByDescending { it.id }.map { it.aEvento() }
+        dao.limpiar()
+        dao.guardar(lista.map { it.aEntidad() })
+        desdeCache = false
+        return lista
+    }
+
+    private suspend fun leerCache(causa: IOException): List<EventoAlerta> {
+        val guardados = dao.todos()
+        if (guardados.isEmpty()) throw causa
+        desdeCache = true
+        return guardados.map { it.aEvento() }
+    }
+
+    suspend fun limpiarCache() {
+        dao.limpiar()
+    }
 
     suspend fun obtenerAcciones(): List<AccionRegistro> =
-        api.acciones().sortedByDescending { it.id }.take(20).map {
-            AccionRegistro(
-                id = it.id,
-                eventoId = it.eventoId,
-                usuario = it.usuarioEmail ?: "desconocido",
-                accion = it.accion,
-                fecha = (it.creadoEn ?: "").take(16).replace("T", " ")
-            )
+        try {
+            api.acciones().sortedByDescending { it.id }.take(20).map {
+                AccionRegistro(
+                    id = it.id,
+                    eventoId = it.eventoId,
+                    usuario = it.usuarioEmail ?: "desconocido",
+                    accion = it.accion,
+                    fecha = (it.creadoEn ?: "").take(16).replace("T", " ")
+                )
+            }
+        } catch (e: IOException) {
+            emptyList()
         }
 
     suspend fun cambiarEstado(id: String, nuevoEstado: EstadoAtencion): EventoAlerta =
@@ -63,6 +96,30 @@ class EstadoRepository(
             estadoAtencion = estado,
             descripcion = descripcion,
             camaraNumero = camaraId ?: 0
+        )
+    }
+
+    private fun EventoAlerta.aEntidad(): EventoEntity =
+        EventoEntity(
+            id = id.toLong(),
+            camaraNumero = camaraNumero,
+            ubicacion = ubicacionReferencial,
+            prioridad = prioridad.name,
+            estado = estadoAtencion.name,
+            descripcion = descripcion
+        )
+
+    private fun EventoEntity.aEvento(): EventoAlerta {
+        val prioridadEvento = Prioridad.values().find { it.name == prioridad } ?: Prioridad.BAJA
+        val estadoEvento = EstadoAtencion.values().find { it.name == estado } ?: EstadoAtencion.PENDIENTE
+        return EventoAlerta(
+            id = id.toString(),
+            camaraId = "CAM-%02d".format(camaraNumero),
+            ubicacionReferencial = ubicacion,
+            prioridad = prioridadEvento,
+            estadoAtencion = estadoEvento,
+            descripcion = descripcion,
+            camaraNumero = camaraNumero
         )
     }
 }

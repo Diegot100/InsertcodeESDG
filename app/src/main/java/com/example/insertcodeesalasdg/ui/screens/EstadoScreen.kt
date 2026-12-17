@@ -17,6 +17,7 @@ import com.example.insertcodeesalasdg.model.EventoAlerta
 import com.example.insertcodeesalasdg.model.Prioridad
 import com.example.insertcodeesalasdg.model.roles.Permiso
 import com.example.insertcodeesalasdg.model.roles.PerfilRol
+import com.example.insertcodeesalasdg.ui.components.AvisoSinConexion
 import com.example.insertcodeesalasdg.ui.components.EventoFormDialog
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
 
@@ -32,6 +33,7 @@ fun EstadoScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val mensaje by viewModel.mensaje.collectAsState()
+    val sinConexion by viewModel.sinConexion.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
     var formAbierto by remember { mutableStateOf(false) }
@@ -91,6 +93,10 @@ fun EstadoScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+
+            if (sinConexion) {
+                item { AvisoSinConexion() }
             }
 
             if (isLoading && eventos.isEmpty()) {
