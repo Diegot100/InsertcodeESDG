@@ -104,7 +104,7 @@ fun RegistroScreen(
                 expanded = expanded,
                 onDismissRequest = { expanded = false }
             ) {
-                Rol.values().forEach { item ->
+                Rol.values().filter { it.registrable }.forEach { item ->
                     DropdownMenuItem(
                         text = { Text(item.etiqueta) },
                         onClick = { rol = item; expanded = false }

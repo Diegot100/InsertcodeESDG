@@ -7,19 +7,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.model.EstadoAtencion
-import com.example.insertcodeesalasdg.model.Rol
+import com.example.insertcodeesalasdg.model.roles.DestinoPrincipal
 import com.example.insertcodeesalasdg.navigation.AppRoutes
 import com.example.insertcodeesalasdg.ui.components.MenuBotones
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
 import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
 import androidx.compose.runtime.LaunchedEffect
 
-// Home que cambia según el rol que inició sesión
 @Composable
 fun HomeScreen(
     loginViewModel: LoginViewModel,
@@ -27,9 +27,7 @@ fun HomeScreen(
     onNavegar: (String) -> Unit,
     onCerrarSesion: () -> Unit
 ) {
-    // Observa el mismo LoginViewModel del Login para saber qué rol inició sesión
     val loginState by loginViewModel.uiState.collectAsState()
-    // Los contadores se recalculan solos cuando cambia la lista de eventos
     val eventos by estadoViewModel.eventos.collectAsState()
     LaunchedEffect(Unit) {
         estadoViewModel.cargar()
@@ -38,8 +36,7 @@ fun HomeScreen(
     val total = eventos.size
     val pendientes = eventos.count { it.estadoAtencion == EstadoAtencion.PENDIENTE }
     val atendidos = eventos.count { it.estadoAtencion == EstadoAtencion.ATENDIDO }
-    // Porcentaje de eventos atendidos; evita dividir por cero si no hay eventos
-    val avance = if (total == 0) 0 else atendidos * 100 / total
+    val perfil = remember(loginState.rol) { loginState.rol?.perfil() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -65,48 +62,15 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Cada rol ve un panel distinto, con sus indicadores y su acción principal
-            when (loginState.rol) {
-                Rol.ADMIN -> PanelRol(
-                    titulo = "Panel de Administrador",
-                    descripcion = "Gestiona usuarios de prueba, roles y permisos.",
-                    indicadores = listOf(
-                        "Total eventos" to "$total",
-                        "Pendientes" to "$pendientes",
-                        "Atendidos" to "$atendidos"
-                    ),
-                    detalles = listOf(
-                        "Admin: gestiona usuarios y permisos",
-                        "Supervisor: revisa indicadores y seguimiento",
-                        "Operador: atiende alertas y registra acciones"
-                    ),
-                    textoBoton = "Ver alertas y eventos",
-                    onBoton = { onNavegar(AppRoutes.Estado.route) }
+            if (perfil != null) {
+                PanelRol(
+                    titulo = perfil.titulo,
+                    descripcion = perfil.descripcion,
+                    indicadores = perfil.indicadores(total, pendientes, atendidos),
+                    detalles = perfil.detalles,
+                    textoBoton = perfil.textoBoton,
+                    onBoton = { onNavegar(rutaDe(perfil.destinoPrincipal)) }
                 )
-                Rol.SUPERVISOR -> PanelRol(
-                    titulo = "Panel de Supervisor",
-                    descripcion = "Revisa estados, eventos e indicadores y da seguimiento a su atención.",
-                    indicadores = listOf(
-                        "Total" to "$total",
-                        "Pendientes" to "$pendientes",
-                        "Avance" to "$avance%"
-                    ),
-                    detalles = emptyList(),
-                    textoBoton = "Revisar seguimiento",
-                    onBoton = { onNavegar(AppRoutes.Estado.route) }
-                )
-                Rol.OPERADOR -> PanelRol(
-                    titulo = "Panel de Operador",
-                    descripcion = "Consulta cámaras, revisa eventos y registra acciones de atención.",
-                    indicadores = listOf(
-                        "Pendientes" to "$pendientes",
-                        "Atendidos" to "$atendidos"
-                    ),
-                    detalles = emptyList(),
-                    textoBoton = "Atender alertas",
-                    onBoton = { onNavegar(AppRoutes.Estado.route) }
-                )
-                null -> Unit
             }
 
             OutlinedButton(
@@ -125,7 +89,6 @@ fun HomeScreen(
     }
 }
 
-// Panel reutilizable: cada rol lo llena con sus textos, indicadores y botón
 @Composable
 private fun PanelRol(
     titulo: String,
@@ -204,4 +167,9 @@ private fun TarjetaIndicador(
             )
         }
     }
+}
+
+private fun rutaDe(destino: DestinoPrincipal): String = when (destino) {
+    DestinoPrincipal.ALERTAS -> AppRoutes.Estado.route
+    DestinoPrincipal.CAMARAS -> AppRoutes.Camaras.route
 }

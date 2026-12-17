@@ -33,6 +33,7 @@ class RegistroViewModel : ViewModel() {
             !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> "Ingresa un correo válido"
             clave.length < 6 -> "La contraseña debe tener al menos 6 caracteres"
             clave != confirmar -> "Las contraseñas no coinciden"
+            !rol.registrable -> "Ese rol solo lo asigna un administrador"
             else -> null
         }
         if (error != null) {
