@@ -1,5 +1,10 @@
 package com.example.insertcodeesalasdg.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.model.AccionRegistro
@@ -99,24 +106,37 @@ fun EstadoScreen(
                 item { AvisoSinConexion() }
             }
 
-            if (isLoading && eventos.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-            }
-
-            if (mensajeError != null) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(text = mensajeError, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = viewModel::cargar) { Text("Reintentar") }
+            item {
+                Crossfade(
+                    targetState = Triple(isLoading && eventos.isEmpty(), mensajeError, eventos.isEmpty()),
+                    label = "estado_eventos_crossfade"
+                ) { (cargandoInicial, errorActual, sinEventos) ->
+                    when {
+                        cargandoInicial -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                        errorActual != null -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(text = errorActual, color = MaterialTheme.colorScheme.error)
+                                Button(onClick = viewModel::cargar) { Text("Reintentar") }
+                            }
+                        }
+                        sinEventos -> {
+                            Text(
+                                text = "No hay eventos registrados por ahora.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                        else -> Spacer(modifier = Modifier.height(0.dp))
                     }
                 }
             }
@@ -156,7 +176,7 @@ fun EstadoScreen(
             }
 
             items(acciones, key = { it.id }) { accion ->
-                FilaAccion(accion)
+                FilaAccion(accion = accion)
             }
 
             item { Spacer(modifier = Modifier.height(88.dp)) }
@@ -204,21 +224,47 @@ private fun TarjetaEvento(
     puedeEliminar: Boolean,
     onCambiar: (EstadoAtencion) -> Unit,
     onEditar: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val colorPrioridad = when (evento.prioridad) {
+    val colorObjetivo = when (evento.prioridad) {
         Prioridad.ALTA -> MaterialTheme.colorScheme.error
         Prioridad.MEDIA -> Color(0xFFB45309)
         Prioridad.BAJA -> Color(0xFF15803D)
     }
+    val colorPrioridad by animateColorAsState(
+        targetValue = colorObjetivo,
+        label = "prioridad_color"
+    )
     val etiquetaEstado = when (evento.estadoAtencion) {
         EstadoAtencion.PENDIENTE -> "Pendiente"
         EstadoAtencion.EN_PROCESO -> "En proceso"
         EstadoAtencion.ATENDIDO -> "Atendido"
     }
 
+    var presionada by remember { mutableStateOf(false) }
+    val escala by animateFloatAsState(
+        targetValue = if (presionada) 0.985f else 1f,
+        label = "tarjeta_evento_escala"
+    )
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = escala
+                scaleY = escala
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        presionada = true
+                        tryAwaitRelease()
+                        presionada = false
+                    }
+                )
+            }
+            .animateContentSize(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
@@ -290,9 +336,12 @@ private fun TarjetaEvento(
 }
 
 @Composable
-private fun FilaAccion(accion: AccionRegistro) {
+private fun FilaAccion(
+    accion: AccionRegistro,
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
     ) {

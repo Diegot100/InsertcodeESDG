@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.insertcodeesalasdg.ui.components.ErrorAnimado
 import com.example.insertcodeesalasdg.ui.components.ImagenInteligente
 import com.example.insertcodeesalasdg.ui.utils.crearUriImagen
 import com.example.insertcodeesalasdg.viewmodel.PerfilViewModel
@@ -115,30 +115,15 @@ fun PerfilScreen(
                 enabled = !estado.guardando,
                 leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                 isError = estado.errorNombre != null,
-                supportingText = {
-                    estado.errorNombre?.let { mensaje ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(mensaje)
-                        }
-                    }
-                },
+                supportingText = { ErrorAnimado(estado.errorNombre, conIcono = true) },
                 modifier = Modifier.fillMaxWidth()
             )
 
-            estado.errorGeneral?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            ErrorAnimado(
+                mensaje = estado.errorGeneral,
+                estilo = MaterialTheme.typography.bodyMedium
+            )
+
             if (estado.guardadoExitoso) {
                 Text(
                     text = "Nombre actualizado",

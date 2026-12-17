@@ -30,6 +30,7 @@ import com.example.insertcodeesalasdg.model.Rol
 import com.example.insertcodeesalasdg.network.GoogleAuthManager
 import com.example.insertcodeesalasdg.network.ResultadoGoogle
 import com.example.insertcodeesalasdg.ui.components.BotonGoogle
+import com.example.insertcodeesalasdg.ui.components.ErrorAnimado
 import com.example.insertcodeesalasdg.ui.theme.InserCodeTheme
 import com.example.insertcodeesalasdg.ui.utils.obtenerWindowSizeClass
 import com.example.insertcodeesalasdg.viewmodel.LoginViewModel
@@ -202,10 +203,7 @@ fun FormularioLogin(
                 singleLine = true,
                 enabled = !estado.isLoading,
                 isError = estado.errores.email != null,
-                supportingText = {
-                    val mensaje = estado.errores.email
-                    if (mensaje != null) Text(mensaje)
-                },
+                supportingText = { ErrorAnimado(estado.errores.email) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next
@@ -221,10 +219,7 @@ fun FormularioLogin(
                 singleLine = true,
                 enabled = !estado.isLoading,
                 isError = estado.errores.password != null,
-                supportingText = {
-                    val mensaje = estado.errores.password
-                    if (mensaje != null) Text(mensaje)
-                },
+                supportingText = { ErrorAnimado(estado.errores.password) },
                 visualTransformation = if (verPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
@@ -254,14 +249,10 @@ fun FormularioLogin(
                 )
             }
 
-            val errorGeneral = estado.errores.general
-            if (errorGeneral != null) {
-                Text(
-                    text = errorGeneral,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
+            ErrorAnimado(
+                mensaje = estado.errores.general,
+                estilo = MaterialTheme.typography.bodyMedium
+            )
 
             TextButton(
                 onClick = onOlvideClave,

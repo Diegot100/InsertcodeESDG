@@ -1,5 +1,8 @@
 package com.example.insertcodeesalasdg.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +24,12 @@ import com.example.insertcodeesalasdg.model.roles.Permiso
 import com.example.insertcodeesalasdg.ui.components.AvisoSinConexion
 import com.example.insertcodeesalasdg.ui.components.CamaraFormDialog
 import com.example.insertcodeesalasdg.viewmodel.CamaraViewModel
+
+private enum class EstadoCargaCamaras {
+    CARGANDO,
+    ERROR,
+    CONTENIDO
+}
 
 @Composable
 fun CamarasScreen(
@@ -48,6 +57,12 @@ fun CamarasScreen(
             snackbarHostState.showSnackbar(texto)
             viewModel.limpiarMensaje()
         }
+    }
+
+    val estadoCarga = when {
+        estado.isLoading -> EstadoCargaCamaras.CARGANDO
+        mensajeError != null -> EstadoCargaCamaras.ERROR
+        else -> EstadoCargaCamaras.CONTENIDO
     }
 
     Scaffold(
@@ -101,34 +116,40 @@ fun CamarasScreen(
                 AvisoSinConexion()
             }
 
-            when {
-                estado.isLoading -> Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-                mensajeError != null -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = mensajeError, color = MaterialTheme.colorScheme.error)
-                    Button(onClick = viewModel::cargarCamaras) { Text("Reintentar") }
-                }
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 160.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(estado.camaras, key = { it.id }) { camara ->
-                        TarjetaCamara(
-                            camara = camara,
-                            puedeGestionar = puedeGestionar,
-                            onClick = { onAbrirCamara(camara.id) },
-                            onEditar = {
-                                camaraEnEdicion = camara
-                                formAbierto = true
-                            },
-                            onEliminar = { camaraAEliminar = camara }
-                        )
+            Crossfade(
+                targetState = estadoCarga,
+                label = "camaras_estado_crossfade",
+                modifier = Modifier.fillMaxSize()
+            ) { estadoActual ->
+                when (estadoActual) {
+                    EstadoCargaCamaras.CARGANDO -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                    EstadoCargaCamaras.ERROR -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(text = mensajeError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                        Button(onClick = viewModel::cargarCamaras) { Text("Reintentar") }
+                    }
+                    EstadoCargaCamaras.CONTENIDO -> LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 160.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(estado.camaras, key = { it.id }) { camara ->
+                            TarjetaCamara(
+                                camara = camara,
+                                puedeGestionar = puedeGestionar,
+                                onClick = { onAbrirCamara(camara.id) },
+                                onEditar = {
+                                    camaraEnEdicion = camara
+                                    formAbierto = true
+                                },
+                                onEliminar = { camaraAEliminar = camara }
+                            )
+                        }
                     }
                 }
             }
@@ -173,19 +194,25 @@ private fun TarjetaCamara(
     puedeGestionar: Boolean,
     onClick: () -> Unit,
     onEditar: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val enLinea = camara.estado == EstadoCamara.EN_LINEA
-    val colorEstado = when (camara.estado) {
+    val colorObjetivo = when (camara.estado) {
         EstadoCamara.EN_LINEA -> Color(0xFF15803D)
         EstadoCamara.SIN_CONEXION -> MaterialTheme.colorScheme.error
         EstadoCamara.MANTENCION -> Color(0xFFB45309)
     }
+    val colorEstado by animateColorAsState(
+        targetValue = colorObjetivo,
+        label = "estado_camara_color"
+    )
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(enabled = enLinea) { onClick() },
+            .clickable(enabled = enLinea) { onClick() }
+            .animateContentSize(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {

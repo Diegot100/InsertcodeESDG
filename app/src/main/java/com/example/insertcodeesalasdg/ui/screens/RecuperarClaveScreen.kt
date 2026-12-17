@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.insertcodeesalasdg.ui.components.ErrorAnimado
 import com.example.insertcodeesalasdg.viewmodel.RecuperarClaveViewModel
 
 @Composable
@@ -62,7 +63,7 @@ fun RecuperarClaveScreen(
                         onValueChange = viewModel::onEmailChange,
                         label = { Text("Correo electrónico") },
                         isError = estado.errorEmail != null,
-                        supportingText = { estado.errorEmail?.let { Text(it) } },
+                        supportingText = { ErrorAnimado(estado.errorEmail) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
@@ -81,13 +82,10 @@ fun RecuperarClaveScreen(
                         )
                     }
 
-                    if (errorGeneral != null) {
-                        Text(
-                            text = errorGeneral,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+                    ErrorAnimado(
+                        mensaje = errorGeneral,
+                        estilo = MaterialTheme.typography.bodyMedium
+                    )
 
                     Button(
                         onClick = viewModel::enviar,

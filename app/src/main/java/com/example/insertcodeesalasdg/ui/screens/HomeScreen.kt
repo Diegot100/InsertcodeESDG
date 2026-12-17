@@ -1,5 +1,7 @@
 package com.example.insertcodeesalasdg.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,15 +64,19 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (perfil != null) {
-                PanelRol(
-                    titulo = perfil.titulo,
-                    descripcion = perfil.descripcion,
-                    indicadores = perfil.indicadores(total, pendientes, atendidos),
-                    detalles = perfil.detalles,
-                    textoBoton = perfil.textoBoton,
-                    onBoton = { onNavegar(rutaDe(perfil.destinoPrincipal)) }
-                )
+            Crossfade(targetState = perfil, label = "perfil_home_crossfade") { perfilActual ->
+                if (perfilActual != null) {
+                    PanelRol(
+                        titulo = perfilActual.titulo,
+                        descripcion = perfilActual.descripcion,
+                        indicadores = perfilActual.indicadores(total, pendientes, atendidos),
+                        detalles = perfilActual.detalles,
+                        textoBoton = perfilActual.textoBoton,
+                        onBoton = { onNavegar(rutaDe(perfilActual.destinoPrincipal)) }
+                    )
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
 
             OutlinedButton(
@@ -119,7 +125,9 @@ private fun PanelRol(
         }
         if (detalles.isNotEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
@@ -150,7 +158,7 @@ private fun TarjetaIndicador(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.animateContentSize(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {

@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.model.Rol
+import com.example.insertcodeesalasdg.ui.components.ErrorAnimado
 import com.example.insertcodeesalasdg.viewmodel.RegistroViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,13 +114,10 @@ fun RegistroScreen(
             }
         }
 
-        estado.error?.let {
-            Text(
-                text = it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        ErrorAnimado(
+            mensaje = estado.error,
+            estilo = MaterialTheme.typography.bodyMedium
+        )
 
         Button(
             onClick = { viewModel.registrar(nombre, correo, clave, confirmar, rol) },

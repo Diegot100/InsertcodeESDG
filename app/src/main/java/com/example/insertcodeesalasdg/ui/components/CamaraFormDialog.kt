@@ -36,7 +36,7 @@ fun CamaraFormDialog(
                     },
                     label = { Text("Nombre") },
                     isError = errores.nombre != null,
-                    supportingText = { errores.nombre?.let { Text(it) } },
+                    supportingText = { ErrorAnimado(errores.nombre) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -48,7 +48,7 @@ fun CamaraFormDialog(
                     },
                     label = { Text("Zona") },
                     isError = errores.zona != null,
-                    supportingText = { errores.zona?.let { Text(it) } },
+                    supportingText = { ErrorAnimado(errores.zona) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

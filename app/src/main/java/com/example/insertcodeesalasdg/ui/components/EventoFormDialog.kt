@@ -59,9 +59,7 @@ fun EventoFormDialog(
                         }
                     }
                 }
-                errores.camara?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
+                ErrorAnimado(errores.camara)
 
                 OutlinedTextField(
                     value = ubicacion,
@@ -71,7 +69,7 @@ fun EventoFormDialog(
                     },
                     label = { Text("Ubicación referencial") },
                     isError = errores.ubicacion != null,
-                    supportingText = { errores.ubicacion?.let { Text(it) } },
+                    supportingText = { ErrorAnimado(errores.ubicacion) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -94,9 +92,7 @@ fun EventoFormDialog(
                         Text(opcion.name)
                     }
                 }
-                errores.prioridad?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
+                ErrorAnimado(errores.prioridad)
 
                 OutlinedTextField(
                     value = descripcion,
@@ -106,7 +102,7 @@ fun EventoFormDialog(
                     },
                     label = { Text("Descripción") },
                     isError = errores.descripcion != null,
-                    supportingText = { errores.descripcion?.let { Text(it) } },
+                    supportingText = { ErrorAnimado(errores.descripcion) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
