@@ -6,5 +6,6 @@ data class EventoAlerta(
     val ubicacionReferencial: String,
     val prioridad: Prioridad,
     val estadoAtencion: EstadoAtencion,
-    val descripcion: String
+    val descripcion: String,
+    val camaraNumero: Int = 0
 )

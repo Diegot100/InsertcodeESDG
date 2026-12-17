@@ -4,20 +4,21 @@ import com.example.insertcodeesalasdg.model.AccionRegistro
 import com.example.insertcodeesalasdg.model.EstadoAtencion
 import com.example.insertcodeesalasdg.model.EventoAlerta
 import com.example.insertcodeesalasdg.model.Prioridad
-import com.example.insertcodeesalasdg.network.AccionRequest
 import com.example.insertcodeesalasdg.network.ActualizarEventoRequest
 import com.example.insertcodeesalasdg.network.EventoDto
-import com.example.insertcodeesalasdg.network.SesionSupabase
-import com.example.insertcodeesalasdg.network.SupabaseClient
+import com.example.insertcodeesalasdg.network.EventoRequest
+import com.example.insertcodeesalasdg.network.EventosMsApi
+import com.example.insertcodeesalasdg.network.MsClient
 
-class EstadoRepository {
+class EstadoRepository(
+    private val api: EventosMsApi = MsClient.eventosApi
+) {
 
-    suspend fun obtenerEventos(): List<EventoAlerta> {
-        return SupabaseClient.eventosApi.obtenerEventos().map { it.aEvento() }
-    }
+    suspend fun obtenerEventos(): List<EventoAlerta> =
+        api.listar().sortedByDescending { it.id }.map { it.aEvento() }
 
-    suspend fun obtenerAcciones(): List<AccionRegistro> {
-        return SupabaseClient.eventosApi.obtenerAcciones().map {
+    suspend fun obtenerAcciones(): List<AccionRegistro> =
+        api.acciones().sortedByDescending { it.id }.take(20).map {
             AccionRegistro(
                 id = it.id,
                 eventoId = it.eventoId,
@@ -26,26 +27,29 @@ class EstadoRepository {
                 fecha = (it.creadoEn ?: "").take(16).replace("T", " ")
             )
         }
-    }
 
-    suspend fun cambiarEstado(id: String, nuevoEstado: EstadoAtencion): EventoAlerta? {
-        val filas = SupabaseClient.eventosApi.actualizarEvento(
-            "eq.$id",
-            ActualizarEventoRequest(nuevoEstado.name)
-        )
-        val actualizado = filas.firstOrNull() ?: return null
-        val uid = SesionSupabase.usuarioId
-        if (uid != null) {
-            SupabaseClient.eventosApi.registrarAccion(
-                AccionRequest(
-                    eventoId = actualizado.id,
-                    usuarioId = uid,
-                    usuarioEmail = SesionSupabase.email,
-                    accion = "Cambió el estado a ${nuevoEstado.name}"
-                )
-            )
-        }
-        return actualizado.aEvento()
+    suspend fun cambiarEstado(id: String, nuevoEstado: EstadoAtencion): EventoAlerta =
+        api.cambiarEstado(id.toLong(), ActualizarEventoRequest(nuevoEstado.name)).aEvento()
+
+    suspend fun crearEvento(
+        camaraId: Int,
+        ubicacion: String,
+        prioridad: Prioridad,
+        descripcion: String
+    ): EventoAlerta =
+        api.crear(EventoRequest(camaraId, ubicacion.trim(), prioridad.name, descripcion.trim())).aEvento()
+
+    suspend fun editarEvento(
+        id: String,
+        camaraId: Int,
+        ubicacion: String,
+        prioridad: Prioridad,
+        descripcion: String
+    ): EventoAlerta =
+        api.editar(id.toLong(), EventoRequest(camaraId, ubicacion.trim(), prioridad.name, descripcion.trim())).aEvento()
+
+    suspend fun eliminarEvento(id: String) {
+        api.eliminar(id.toLong())
     }
 
     private fun EventoDto.aEvento(): EventoAlerta {
@@ -57,7 +61,8 @@ class EstadoRepository {
             ubicacionReferencial = ubicacionReferencial,
             prioridad = prioridadEvento,
             estadoAtencion = estado,
-            descripcion = descripcion
+            descripcion = descripcion,
+            camaraNumero = camaraId ?: 0
         )
     }
 }

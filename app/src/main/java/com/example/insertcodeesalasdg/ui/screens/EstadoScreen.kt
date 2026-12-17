@@ -15,19 +15,33 @@ import com.example.insertcodeesalasdg.model.AccionRegistro
 import com.example.insertcodeesalasdg.model.EstadoAtencion
 import com.example.insertcodeesalasdg.model.EventoAlerta
 import com.example.insertcodeesalasdg.model.Prioridad
+import com.example.insertcodeesalasdg.model.roles.Permiso
+import com.example.insertcodeesalasdg.model.roles.PerfilRol
+import com.example.insertcodeesalasdg.ui.components.EventoFormDialog
 import com.example.insertcodeesalasdg.viewmodel.EstadoViewModel
 
 @Composable
 fun EstadoScreen(
     viewModel: EstadoViewModel,
+    perfil: PerfilRol?,
     onVolver: () -> Unit = {}
 ) {
     val eventos by viewModel.eventos.collectAsState()
     val acciones by viewModel.acciones.collectAsState()
+    val camaras by viewModel.camaras.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val mensaje by viewModel.mensaje.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    var formAbierto by remember { mutableStateOf(false) }
+    var eventoEnEdicion by remember { mutableStateOf<EventoAlerta?>(null) }
+    var eventoAEliminar by remember { mutableStateOf<EventoAlerta?>(null) }
+
+    val puedeCrear = perfil?.tiene(Permiso.CREAR_EVENTO) == true
+    val puedeEditar = perfil?.tiene(Permiso.EDITAR_EVENTO) == true
+    val puedeCambiar = perfil?.tiene(Permiso.CAMBIAR_ESTADO) == true
+    val puedeEliminar = perfil?.tiene(Permiso.ELIMINAR_EVENTO) == true
 
     LaunchedEffect(Unit) {
         viewModel.cargar()
@@ -46,7 +60,15 @@ fun EstadoScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            if (puedeCrear) {
+                ExtendedFloatingActionButton(onClick = {
+                    eventoEnEdicion = null
+                    formAbierto = true
+                }) { Text("Nuevo evento") }
+            }
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -96,7 +118,15 @@ fun EstadoScreen(
             items(eventos, key = { it.id }) { evento ->
                 TarjetaEvento(
                     evento = evento,
-                    onCambiar = { nuevo -> viewModel.cambiarEstadoAlerta(evento.id, nuevo) }
+                    puedeCambiar = puedeCambiar,
+                    puedeEditar = puedeEditar,
+                    puedeEliminar = puedeEliminar,
+                    onCambiar = { nuevo -> viewModel.cambiarEstadoAlerta(evento.id, nuevo) },
+                    onEditar = {
+                        eventoEnEdicion = evento
+                        formAbierto = true
+                    },
+                    onEliminar = { eventoAEliminar = evento }
                 )
             }
 
@@ -123,15 +153,52 @@ fun EstadoScreen(
                 FilaAccion(accion)
             }
 
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+            item { Spacer(modifier = Modifier.height(88.dp)) }
         }
+    }
+
+    if (formAbierto) {
+        EventoFormDialog(
+            inicial = eventoEnEdicion,
+            camaras = camaras,
+            onCancelar = { formAbierto = false },
+            onGuardar = { camaraId, ubicacion, prioridad, descripcion ->
+                formAbierto = false
+                val editando = eventoEnEdicion
+                if (editando == null) {
+                    viewModel.crearEvento(camaraId, ubicacion, prioridad, descripcion)
+                } else {
+                    viewModel.editarEvento(editando.id, camaraId, ubicacion, prioridad, descripcion)
+                }
+            }
+        )
+    }
+
+    eventoAEliminar?.let { evento ->
+        AlertDialog(
+            onDismissRequest = { eventoAEliminar = null },
+            title = { Text("Eliminar evento") },
+            text = { Text("Se eliminará el evento de ${evento.camaraId}. Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.eliminarEvento(evento.id)
+                    eventoAEliminar = null
+                }) { Text("Eliminar") }
+            },
+            dismissButton = { TextButton(onClick = { eventoAEliminar = null }) { Text("Cancelar") } }
+        )
     }
 }
 
 @Composable
 private fun TarjetaEvento(
     evento: EventoAlerta,
-    onCambiar: (EstadoAtencion) -> Unit
+    puedeCambiar: Boolean,
+    puedeEditar: Boolean,
+    puedeEliminar: Boolean,
+    onCambiar: (EstadoAtencion) -> Unit,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit
 ) {
     val colorPrioridad = when (evento.prioridad) {
         Prioridad.ALTA -> MaterialTheme.colorScheme.error
@@ -176,25 +243,40 @@ private fun TarjetaEvento(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = { onCambiar(EstadoAtencion.EN_PROCESO) },
-                    enabled = evento.estadoAtencion == EstadoAtencion.PENDIENTE,
-                    modifier = Modifier.weight(1f)
+            if (puedeCambiar) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("En proceso")
+                    OutlinedButton(
+                        onClick = { onCambiar(EstadoAtencion.EN_PROCESO) },
+                        enabled = evento.estadoAtencion == EstadoAtencion.PENDIENTE,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("En proceso")
+                    }
+                    Button(
+                        onClick = { onCambiar(EstadoAtencion.ATENDIDO) },
+                        enabled = evento.estadoAtencion != EstadoAtencion.ATENDIDO,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Atendido")
+                    }
                 }
-                Button(
-                    onClick = { onCambiar(EstadoAtencion.ATENDIDO) },
-                    enabled = evento.estadoAtencion != EstadoAtencion.ATENDIDO,
-                    modifier = Modifier.weight(1f)
+            }
+            if (puedeEditar || puedeEliminar) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text("Atendido")
+                    if (puedeEditar) TextButton(onClick = onEditar) { Text("Editar") }
+                    if (puedeEliminar) {
+                        TextButton(onClick = onEliminar) {
+                            Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         }

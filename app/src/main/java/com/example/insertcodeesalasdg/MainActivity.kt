@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -41,6 +44,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             InserCodeTheme {
                 val navController = rememberNavController()
+                val loginState by loginViewModel.uiState.collectAsState()
+                val perfil = remember(loginState.rol) { loginState.rol?.perfil() }
 
                 LaunchedEffect(Unit) {
                     navigationViewModel.events.collect { evento ->
@@ -95,6 +100,7 @@ class MainActivity : ComponentActivity() {
                     composable(AppRoutes.Estado.route) {
                         EstadoScreen(
                             viewModel = estadoViewModel,
+                            perfil = perfil,
                             onVolver = { navigationViewModel.navigateBack() }
                         )
                     }
@@ -104,6 +110,7 @@ class MainActivity : ComponentActivity() {
                     composable(AppRoutes.Camaras.route) {
                         CamarasScreen(
                             viewModel = camaraViewModel,
+                            perfil = perfil,
                             onAbrirCamara = { id ->
                                 camaraViewModel.seleccionar(id)
                                 navigationViewModel.navigateTo(AppRoutes.CamaraDetalle.route)
@@ -114,6 +121,7 @@ class MainActivity : ComponentActivity() {
                     composable(AppRoutes.CamaraDetalle.route) {
                         CamaraDetalleScreen(
                             viewModel = camaraViewModel,
+                            perfil = perfil,
                             onVolver = { navigationViewModel.navigateBack() }
                         )
                     }

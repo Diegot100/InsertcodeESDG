@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.insertcodeesalasdg.model.EstadoCamara
+import com.example.insertcodeesalasdg.model.roles.PerfilRol
+import com.example.insertcodeesalasdg.model.roles.Permiso
 import com.example.insertcodeesalasdg.viewmodel.CamaraViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -22,6 +25,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun CamaraDetalleScreen(
     viewModel: CamaraViewModel,
+    perfil: PerfilRol?,
     onVolver: () -> Unit
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -137,16 +141,19 @@ fun CamaraDetalleScreen(
                         contentPadding = PaddingValues(horizontal = 4.dp)
                     ) { Text("Foto") }
 
-                    Button(
-                        onClick = { viewModel.alternarGrabacion(camara.id) },
-                        colors = if (grabando) {
-                            ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                        } else {
-                            ButtonDefaults.buttonColors()
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp)
-                    ) { Text(if (grabando) "Parar" else "Grabar") }
+                    if (perfil?.tiene(Permiso.CONTROLAR_GRABACION) == true) {
+                        Button(
+                            onClick = { viewModel.alternarGrabacion(camara.id) },
+                            enabled = camara.estado == EstadoCamara.EN_LINEA,
+                            colors = if (grabando) {
+                                ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                            } else {
+                                ButtonDefaults.buttonColors()
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp)
+                        ) { Text(if (grabando) "Parar" else "Grabar") }
+                    }
 
                     OutlinedButton(
                         onClick = { hablando = !hablando },

@@ -85,6 +85,7 @@ class AuthRepository {
         SesionSupabase.email = sesion.user?.email
         val perfil = SupabaseClient.api.obtenerPerfil("eq.$uid").firstOrNull()
         val rol = Rol.values().find { it.name == perfil?.rol } ?: Rol.OPERADOR
+        SesionSupabase.rol = rol.name
         return ResultadoLogin.Exito(rol, sesion.user?.email)
     }
 
