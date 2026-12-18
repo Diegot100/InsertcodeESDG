@@ -22,7 +22,6 @@ fun HomeScreenExpandida(
             .padding(24.dp),
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Columna izquierda: Resumen de eventos
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -58,7 +57,6 @@ fun HomeScreenExpandida(
             }
         }
 
-        // Columna derecha: Accesos y gestión
         Column(
             modifier = Modifier
                 .weight(1f)

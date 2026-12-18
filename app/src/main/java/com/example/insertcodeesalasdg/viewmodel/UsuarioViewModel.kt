@@ -10,7 +10,6 @@ data class UsuarioData(
 )
 
 class UsuarioViewModel : ViewModel() {
-    // Lista de usuarios de prueba iniciales con formato de correo
     val usuariosRegistrados = mutableStateListOf(
         UsuarioData("admin@guardian.cl", "1234", "Administrador"),
         UsuarioData("supervisor@guardian.cl", "1234", "Supervisor"),

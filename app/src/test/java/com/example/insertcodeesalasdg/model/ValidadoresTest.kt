@@ -8,7 +8,6 @@ import org.junit.Test
 
 class ValidadoresTest {
 
-    // --- validarNombrePerfil ---
     @Test
     fun nombrePerfilValido() {
         assertNull(validarNombrePerfil("Enzo Salas"))
@@ -29,7 +28,6 @@ class ValidadoresTest {
         assertEquals("Máximo 60 caracteres", validarNombrePerfil("a".repeat(61)))
     }
 
-    // --- validarCamara ---
     @Test
     fun camaraValidaNoTieneErrores() {
         val errores = validarCamara("Cámara Entrada", "Sector Norte")
@@ -55,7 +53,6 @@ class ValidadoresTest {
         assertEquals("Máximo 80 caracteres", errores.zona)
     }
 
-    // --- validarEvento ---
     @Test
     fun eventoValidoNoTieneErrores() {
         val errores = validarEvento(

@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-// Guía 13: imagen circular; si no hay Uri muestra un ícono de perfil por defecto
 @Composable
 fun ImagenInteligente(
     uri: Uri?,

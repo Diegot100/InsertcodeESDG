@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.R
 import com.example.insertcodeesalasdg.ui.components.MenuBotones
 
-// Guía 8 y 9: versión para pantallas pequeñas (celular)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenCompacta(onIrA: (String) -> Unit = {}) {
@@ -32,7 +31,6 @@ fun HomeScreenCompacta(onIrA: (String) -> Unit = {}) {
             TopAppBar(title = { Text(text = "InserCode · Modo guardian") })
         }
     ) { innerPadding ->
-        // Columna principal con espaciado uniforme
         Column(
             modifier = Modifier
                 .padding(innerPadding)

@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.example.insertcodeesalasdg.R
 import com.example.insertcodeesalasdg.ui.components.MenuBotones
 
-// Guía 9: versión para pantallas medianas (tablet pequeña / celular horizontal): imagen al lado del texto
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenMediana(onIrA: (String) -> Unit = {}) {
