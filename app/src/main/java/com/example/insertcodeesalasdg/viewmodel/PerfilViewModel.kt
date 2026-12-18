@@ -21,10 +21,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class PerfilViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository = PerfilRepository()
-    private val preferencias = PerfilPreferences(application)
+class PerfilViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: PerfilRepository = PerfilRepository(),
+    private val preferencias: PerfilPreferences = PerfilPreferences(application)
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(PerfilUiState())
     val uiState: StateFlow<PerfilUiState> = _uiState.asStateFlow()

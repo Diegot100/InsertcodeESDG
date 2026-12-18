@@ -10,11 +10,14 @@ import com.example.insertcodeesalasdg.network.RecuperarRequest
 import com.example.insertcodeesalasdg.network.SesionResponse
 import com.example.insertcodeesalasdg.network.SesionSupabase
 import com.example.insertcodeesalasdg.network.SignUpRequest
+import com.example.insertcodeesalasdg.network.SupabaseApi
 import com.example.insertcodeesalasdg.network.SupabaseClient
 import retrofit2.HttpException
 import java.io.IOException
 
-class AuthRepository {
+class AuthRepository(
+    private val api: SupabaseApi = SupabaseClient.api
+) {
 
     var simularSinConexion: Boolean = false
 
@@ -22,7 +25,7 @@ class AuthRepository {
         if (simularSinConexion) return ResultadoLogin.ErrorConexion
         SesionSupabase.limpiar()
         return try {
-            val sesion = SupabaseClient.api.login("password", LoginRequest(email.trim(), password))
+            val sesion = api.login("password", LoginRequest(email.trim(), password))
             completarSesion(sesion)
         } catch (e: HttpException) {
             traducirHttp(e)
@@ -35,7 +38,7 @@ class AuthRepository {
         if (simularSinConexion) return ResultadoLogin.ErrorConexion
         SesionSupabase.limpiar()
         return try {
-            val sesion = SupabaseClient.api.loginConIdToken(
+            val sesion = api.loginConIdToken(
                 "id_token",
                 IdTokenRequest("google", idToken, nonce)
             )
@@ -48,14 +51,14 @@ class AuthRepository {
     }
 
     suspend fun recuperarClave(email: String) {
-        SupabaseClient.api.recuperarClave(RecuperarRequest(email.trim()))
+        api.recuperarClave(RecuperarRequest(email.trim()))
     }
 
     suspend fun registrar(nombre: String, email: String, password: String, rol: Rol): ResultadoRegistro {
         if (simularSinConexion) return ResultadoRegistro.ErrorConexion
         SesionSupabase.limpiar()
         return try {
-            val sesion = SupabaseClient.api.registrar(
+            val sesion = api.registrar(
                 SignUpRequest(
                     email = email.trim(),
                     password = password,
@@ -88,7 +91,7 @@ class AuthRepository {
         SesionSupabase.accessToken = token
         SesionSupabase.usuarioId = uid
         SesionSupabase.email = sesion.user?.email
-        val perfil = SupabaseClient.api.obtenerPerfil("eq.$uid").firstOrNull()
+        val perfil = api.obtenerPerfil("eq.$uid").firstOrNull()
         val rol = Rol.values().find { it.name == perfil?.rol } ?: Rol.OPERADOR
         SesionSupabase.rol = rol.name
         return ResultadoLogin.Exito(rol, sesion.user?.email, perfil?.nombre)

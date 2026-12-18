@@ -1,11 +1,11 @@
 package com.example.insertcodeesalasdg.viewmodel
 
 import android.util.Log
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.insertcodeesalasdg.model.ResultadoRegistro
 import com.example.insertcodeesalasdg.model.Rol
+import com.example.insertcodeesalasdg.model.validarCorreo
 import com.example.insertcodeesalasdg.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,8 +20,9 @@ data class RegistroUiState(
     val exito: Boolean = false
 )
 
-class RegistroViewModel : ViewModel() {
-    private val repository = AuthRepository()
+class RegistroViewModel(
+    private val repository: AuthRepository = AuthRepository()
+) : ViewModel() {
 
     private val _estado = MutableStateFlow(RegistroUiState())
     val estado: StateFlow<RegistroUiState> = _estado.asStateFlow()
@@ -30,7 +31,7 @@ class RegistroViewModel : ViewModel() {
         if (_estado.value.cargando) return
         val error = when {
             nombre.isBlank() -> "El nombre es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> "Ingresa un correo válido"
+            validarCorreo(email) != null -> "Ingresa un correo válido"
             clave.length < 6 -> "La contraseña debe tener al menos 6 caracteres"
             clave != confirmar -> "Las contraseñas no coinciden"
             !rol.registrable -> "Ese rol solo lo asigna un administrador"

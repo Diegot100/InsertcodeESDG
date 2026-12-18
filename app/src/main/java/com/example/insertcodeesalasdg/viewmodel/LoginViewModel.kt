@@ -1,12 +1,12 @@
 package com.example.insertcodeesalasdg.viewmodel
 
 import android.app.Application
-import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.insertcodeesalasdg.model.LoginErrores
 import com.example.insertcodeesalasdg.model.LoginUiState
 import com.example.insertcodeesalasdg.model.ResultadoLogin
+import com.example.insertcodeesalasdg.model.validarCorreo
 import com.example.insertcodeesalasdg.repository.AuthRepository
 import com.example.insertcodeesalasdg.repository.SesionPreferences
 import kotlinx.coroutines.CancellationException
@@ -18,10 +18,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 // ViewModel del Login: concentra la lógica y el estado; la pantalla solo dibuja y reenvía eventos
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository = AuthRepository()
-    private val sesionPreferences = SesionPreferences(application)
+class LoginViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: AuthRepository = AuthRepository(),
+    private val sesionPreferences: SesionPreferences = SesionPreferences(application)
+) : AndroidViewModel(application) {
 
     // Estado mutable y privado; hacia afuera se expone solo lectura para que la UI no lo modifique
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -77,11 +78,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     // Valida correo y contraseña, guarda los mensajes de error en el estado y devuelve si todo está correcto
     fun validarFormulario(): Boolean {
         val estado = _uiState.value
-        val errorEmail = when {
-            estado.email.isBlank() -> "El correo es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(estado.email.trim()).matches() -> "Ingresa un correo válido"
-            else -> null
-        }
+        val errorEmail = validarCorreo(estado.email)
         val errorPassword = when {
             estado.password.isBlank() -> "La contraseña es obligatoria"
             estado.password.length < 6 -> "Debe tener al menos 6 caracteres"
